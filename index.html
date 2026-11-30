@@ -1,149 +1,119 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f1216">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<title>Truck Nav – ETS2 / ATS</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<style>
-:root{--bg:#0f1216;--card:#1a2028;--tx:#eef2f6;--mut:#8b97a6;--ac:#ffb020;--ok:#3ecf8e;--bad:#ff5d5d}
-@media (prefers-color-scheme:light){:root{--bg:#eef1f5;--card:#fff;--tx:#14181d;--mut:#5b6673}}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif;display:flex;flex-direction:column;
-padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{display:flex;align-items:center;gap:8px;padding:8px 12px}
-header h1{font-size:16px;margin:0;flex:1}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--bad)}
-.dot.on{background:var(--ok)}
-button,input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid #3a4452;border-radius:8px;padding:8px 10px}
-button{cursor:pointer}
-#map{flex:1;min-height:200px;background:#222}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 12px}
-.c{background:var(--card);border-radius:12px;padding:8px;text-align:center}
-.c b{display:block;font-size:26px;line-height:1.1}
-.c span{color:var(--mut);font-size:12px}
-.limit b{color:var(--ac)}
-#cfg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:9999}
-#cfg.open{display:flex}
-#cfg form{background:var(--bg);border-radius:14px;padding:16px;max-width:420px;width:100%;max-height:90%;overflow:auto;display:grid;gap:8px}
-label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
-small{color:var(--mut)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10151b">
+  <meta name="description" content="A phone-friendly live dashboard for Euro Truck Simulator 2 and American Truck Simulator.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Ghostline Truck Nav</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10151b;--panel:#1a222b;--panel2:#222d38;--line:#34414e;--text:#f2f5f7;--muted:#a0adba;--amber:#ffb12b;--green:#51d69a;--red:#ff6b6b}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+    header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.brand{min-width:0;flex:1}.brand h1{margin:0;font-size:17px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;white-space:nowrap}.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}.dot.on{background:var(--green);box-shadow:0 0 10px #51d69a88}
+    button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}button{cursor:pointer;touch-action:manipulation}button:active{transform:scale(.98)}button.primary{background:var(--amber);border-color:var(--amber);color:#171717;font-weight:700}.toolbar{display:flex;gap:8px;padding:10px 12px}.toolbar button{flex:1}
+    main{display:flex;flex:1;min-height:0;flex-direction:column;gap:10px;padding:0 12px 12px}.mapbox{position:relative;flex:1;min-height:180px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#17212a}.mapbox canvas{display:block;width:100%;height:100%}.maplabel{position:absolute;left:12px;top:10px;padding:5px 8px;border-radius:7px;background:#10151bd9;color:var(--muted);font-size:11px}.mapcenter{position:absolute;right:10px;top:10px;border-radius:8px;background:#10151bd9;padding:5px 9px;color:var(--text);font-size:12px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.card{min-width:0;padding:10px 6px;text-align:center;background:var(--panel);border:1px solid #222c36;border-radius:12px}.card strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(20px,6vw,29px);line-height:1.15;white-space:nowrap}.card span{display:block;margin-top:3px;color:var(--muted);font-size:11px}.card.limit strong{color:var(--amber)}
+    .notice{min-height:38px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}.notice.error{border-color:#713b3b;color:#ffb5b5}.notice.good{border-color:#285c49;color:#a6f1ce}
+    #settings{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:16px;background:#000b}#settings.open{display:flex}form{width:min(440px,100%);max-height:90dvh;overflow:auto;display:grid;gap:12px;padding:18px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 15px 50px #0009}form h2{margin:0;font-size:19px}label{display:grid;gap:5px;color:var(--muted);font-size:13px}label input,label select{width:100%}form p{margin:0;color:var(--muted);font-size:12px}form .actions{display:flex;gap:8px}form .actions button{flex:1}
+    @media(max-height:570px){header{padding:7px 12px}.toolbar{padding:6px 12px}.card{padding:6px}.mapbox{min-height:120px}}
+  </style>
 </head>
 <body>
-<header>
-  <span class="dot" id="dot"></span>
-  <h1 id="title">Truck Nav</h1>
-  <button id="follow">📍 Śledź</button>
-  <button id="open">⚙️</button>
-</header>
-<div id="map"></div>
-<div class="stats">
-  <div class="c"><b id="spd">0</b><span>km/h</span></div>
-  <div class="c limit"><b id="lim">–</b><span>limit</span></div>
-  <div class="c"><b id="dist">–</b><span>do celu</span></div>
-  <div class="c"><b id="eta">–</b><span>czas</span></div>
-</div>
-
-<div id="cfg">
-<form id="f">
-  <h3 style="margin:0">Ustawienia</h3>
-  <label>IP komputera z grą (np. 192.168.0.15)<input id="ip" placeholder="192.168.0.15"></label>
-  <label>Port<input id="port" type="number" value="25555"></label>
-  <label>Gra (mapa)<select id="game"><option value="auto">Auto</option><option value="ets2">ETS2</option><option value="ats">ATS</option></select></label>
-  <label>Adres kafelków mapy ETS2<input id="t_ets2"></label>
-  <label>Adres kafelków mapy ATS<input id="t_ats"></label>
-  <small>Kalibracja mapy (przelicznik współrzędnych gry na piksele kafelków):</small>
-  <label>ETS2: skala X, przesunięcie X, skala Z, przesunięcie Z<input id="c_ets2"></label>
-  <label>ATS: skala X, przesunięcie X, skala Z, przesunięcie Z<input id="c_ats"></label>
-  <button type="submit">Zapisz i połącz</button>
-  <button type="button" id="close">Zamknij</button>
-</form>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <header>
+    <div class="brand"><h1 id="gameTitle">Ghostline Truck Nav</h1><p>ETS2 · American Truck Simulator</p></div>
+    <div class="status"><i class="dot" id="dot"></i><span id="statusText">Not connected</span></div>
+  </header>
+  <div class="toolbar"><button id="followBtn" class="primary" type="button">◎ Follow truck</button><button id="settingsBtn" type="button" aria-label="Settings">⚙ Settings</button></div>
+  <main>
+    <section class="mapbox" aria-label="Truck position map"><canvas id="map"></canvas><span class="maplabel" id="mapLabel">LIVE POSITION · LOCAL GAME MAP</span><button class="mapcenter" id="centerBtn" type="button">Center</button></section>
+    <section class="stats" aria-label="Driving information">
+      <div class="card"><strong id="speed">—</strong><span>km/h</span></div>
+      <div class="card limit"><strong id="limit">—</strong><span>speed limit</span></div>
+      <div class="card"><strong id="distance">—</strong><span>to destination</span></div>
+      <div class="card"><strong id="eta">—</strong><span>estimated time</span></div>
+    </section>
+    <div class="notice" id="notice">Start the telemetry bridge on your gaming PC, then connect this phone to the same Wi-Fi.</div>
+  </main>
+  <div id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <form id="settingsForm">
+      <h2 id="settingsTitle">Connection settings</h2>
+      <label>Telemetry bridge URL <input id="apiBase" type="url" placeholder="Blank uses this app's server" autocapitalize="off" spellcheck="false"></label>
+      <label>Game <select id="game"><option value="auto">Detect automatically</option><option value="ets2">Euro Truck Simulator 2</option><option value="ats">American Truck Simulator</option></select></label>
+      <p>For the easiest phone setup, leave the URL blank and open this app from the gaming PC's local address shown by <code>python server.py</code>. Both devices must be on the same network.</p>
+      <p>Live telemetry requires the ETS2/ATS telemetry server to be installed and running on the PC (default port 25555). The map shows your truck's live movement on a local game-coordinate grid; destination distance and ETA come from the game.</p>
+      <div class="actions"><button class="primary" type="submit">Save settings</button><button type="button" id="closeSettings">Cancel</button></div>
+    </form>
+  </div>
 <script>
-// ====== Domyślna konfiguracja (edytowalna w ustawieniach) ======
-const DEF = {
-  ip: location.hostname && !location.hostname.endsWith('github.io') ? location.hostname : '',
-  port: 25555, game: 'auto',
-  // UWAGA: adresy kafelków i kalibrację trzeba dostosować do wybranego zestawu map.
-  t_ets2: 'https://ets-map.oss-cn-beijing.aliyuncs.com/ets2/05102019/{z}/{x}/{y}.png',
-  t_ats:  'https://ets-map.oss-cn-beijing.aliyuncs.com/ats/06102019/{z}/{x}/{y}.png',
-  c_ets2: '0.0006, 0, 0.0006, 0',
-  c_ats:  '0.0006, 0, 0.0006, 0'
-};
-const MAXZ = 8;
-const $ = id => document.getElementById(id);
-const load = () => { try { return {...DEF, ...JSON.parse(localStorage.getItem('truck-nav') || '{}')}; } catch { return {...DEF}; } };
-let S = load(), game = 'ets2', follow = true, tiles = null, marker = null;
-
-const map = L.map('map', {crs: L.CRS.Simple, minZoom: 0, maxZoom: MAXZ, zoomControl: false, attributionControl: false}).setView([0,0], 3);
-map.on('dragstart', () => { follow = false; $('follow').style.opacity = .5; });
-$('follow').onclick = () => { follow = true; $('follow').style.opacity = 1; };
-
-function setTiles(g){
-  if (tiles) map.removeLayer(tiles);
-  tiles = L.tileLayer(S['t_' + g], {maxZoom: MAXZ, noWrap: true, tileSize: 256}).addTo(map);
-}
-function toLatLng(x, z){
-  const [sx, ox, sz, oz] = S['c_' + game].split(',').map(Number);
-  return map.unproject([ (x * sx + ox) * Math.pow(2, MAXZ) , (z * sz + oz) * Math.pow(2, MAXZ) ], MAXZ);
-}
-
-function fmtDist(m){ return m >= 1000 ? (m/1000).toFixed(m >= 100000 ? 0 : 1) + ' km' : Math.round(m) + ' m'; }
-function fmtEta(iso){
-  const d = new Date(iso); if (isNaN(d)) return '–';
-  const mins = Math.round((d - new Date('0001-01-01T00:00:00Z')) / 60000);
-  return Math.floor(mins/60) + ':' + String(mins%60).padStart(2,'0') + ' h';
-}
-
-async function tick(){
-  if (!S.ip) { $('dot').classList.remove('on'); return; }
-  try {
-    const r = await fetch(`http://${S.ip}:${S.port}/api/ets2/telemetry`, {cache: 'no-store'});
-    const d = await r.json();
-    const on = d.game && d.game.connected;
-    $('dot').classList.toggle('on', !!on);
-    if (!on) return;
-    let g = S.game === 'auto' ? (/american/i.test(d.game.gameName || '') || d.game.gameName === 'ATS' ? 'ats' : 'ets2') : S.game;
-    if (g !== game || !tiles){ game = g; setTiles(g); $('title').textContent = g === 'ats' ? 'American Truck Simulator' : 'Euro Truck Simulator 2'; }
-    $('spd').textContent = Math.max(0, Math.round(d.truck.speed));
-    const lim = d.navigation.speedLimit; $('lim').textContent = lim > 0 ? Math.round(lim) : '–';
-    $('dist').textContent = fmtDist(d.navigation.estimatedDistance || 0);
-    $('eta').textContent = fmtEta(d.navigation.estimatedTime);
-    const p = d.truck.placement, ll = toLatLng(p.x, p.z);
-    if (!marker) marker = L.circleMarker(ll, {radius: 8, color: '#fff', weight: 2, fillColor: '#ffb020', fillOpacity: 1}).addTo(map);
-    else marker.setLatLng(ll);
-    if (follow) map.setView(ll, map.getZoom(), {animate: false});
-  } catch (e) { $('dot').classList.remove('on'); }
-}
-setInterval(tick, 500);
-
-// ====== Ustawienia ======
-const keys = ['ip','port','game','t_ets2','t_ats','c_ets2','c_ats'];
-function fill(){ keys.forEach(k => $(k).value = S[k]); }
-$('open').onclick = () => { fill(); $('cfg').classList.add('open'); };
-$('close').onclick = () => $('cfg').classList.remove('open');
-$('f').onsubmit = e => {
-  e.preventDefault();
-  keys.forEach(k => S[k] = $(k).value.trim());
-  localStorage.setItem('truck-nav', JSON.stringify(S));
-  tiles = null; marker && (map.removeLayer(marker), marker = null);
-  $('cfg').classList.remove('open');
-};
-if (!S.ip) { fill(); $('cfg').classList.add('open'); }
-
-if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
-// ekran nie gaśnie
-try { navigator.wakeLock && navigator.wakeLock.request('screen'); } catch {}
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const defaults = {apiBase:'', game:'auto'};
+  let settings = {...defaults};
+  try { settings = {...defaults, ...JSON.parse(localStorage.getItem('ghostline-nav-settings') || '{}')}; } catch {}
+  let connected = false, following = true, lastPosition = null, points = [], lastGame = '', timer = null, busy = false;
+  const canvas = $('map'), ctx = canvas.getContext('2d');
+  const setStatus = (ok, text) => { connected = ok; $('dot').classList.toggle('on', ok); $('statusText').textContent = text; };
+  const fmtDistance = value => { const n = Number(value); if (!Number.isFinite(n) || n < 0) return '—'; return n >= 1000 ? `${(n/1000).toFixed(n >= 100000 ? 0 : 1)} km` : `${Math.round(n)} m`; };
+  function fmtEta(value) {
+    if (value == null || value === '') return '—';
+    if (typeof value === 'number' || /^\d+(\.\d+)?$/.test(String(value))) { const sec = Math.max(0, Math.round(Number(value))); return `${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}`; }
+    const s = String(value); const duration = s.match(/^P(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)$/i);
+    if (duration) { const sec = Math.round((Number(duration[1]||0)*3600)+(Number(duration[2]||0)*60)+Number(duration[3]||0)); return `${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}`; }
+    const date = new Date(s); if (!Number.isNaN(date.getTime())) return date.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    return '—';
+  }
+  function resize() { const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(r.width*dpr)); canvas.height = Math.max(1, Math.round(r.height*dpr)); draw(); }
+  function draw() {
+    const w=canvas.width,h=canvas.height;if(!w||!h)return;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='#17212a';ctx.fillRect(0,0,w,h);
+    const scale=Math.min(w,h)/Math.max(300,Math.min(900,Math.max(...points.map(p=>Math.hypot(p.x-(lastPosition?.x||0),p.z-(lastPosition?.z||0)),0))*3));
+    const centerX=following&&lastPosition?lastPosition.x:0,centerZ=following&&lastPosition?lastPosition.z:0;
+    const sx=x=>w/2+(x-centerX)*scale, sy=z=>h/2+(z-centerZ)*scale;
+    ctx.strokeStyle='#26343f';ctx.lineWidth=1*(devicePixelRatio||1);const grid=64*(devicePixelRatio||1);for(let x=(w/2)%grid;x<w;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=(h/2)%grid;y<h;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+    if(points.length>1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.z)):ctx.moveTo(sx(p.x),sy(p.z)));ctx.strokeStyle='#ffb12b';ctx.globalAlpha=.72;ctx.lineWidth=3*(devicePixelRatio||1);ctx.stroke();ctx.globalAlpha=1}
+    if(lastPosition){const x=sx(lastPosition.x),y=sy(lastPosition.z),r=9*(devicePixelRatio||1);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='#ffb12b';ctx.fill();ctx.lineWidth=3*(devicePixelRatio||1);ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#10151b';ctx.font=`bold ${10*(devicePixelRatio||1)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('▲',x,y+1*(devicePixelRatio||1));}
+    if(!lastPosition){ctx.fillStyle='#a0adba';ctx.font=`${13*(devicePixelRatio||1)}px system-ui`;ctx.textAlign='center';ctx.fillText('Waiting for truck position…',w/2,h/2)}
+  }
+  function normalize(base, game) { const root=(base||'').trim().replace(/\/+$/,'');return `${root}/api/${game}/telemetry`; }
+  async function fetchGame(g) { const response=await fetch(normalize(settings.apiBase,g),{cache:'no-store',signal:AbortSignal.timeout(3500)}); if(!response.ok) throw new Error(`Telemetry server returned HTTP ${response.status}`);return response.json(); }
+  function read(d) {
+    const truck=d?.truck||{}, nav=d?.navigation||{}, pos=truck.placement||truck.position||{};
+    if (!d?.game?.connected || !Number.isFinite(Number(pos.x)) || !Number.isFinite(Number(pos.z))) throw new Error('Game is not connected, or telemetry has no truck position.');
+    const detected=/american|\bATS\b/i.test(d.game.gameName||'')?'ats':'ets2';
+    const active=settings.game==='auto'?detected:settings.game;
+    if(active!==lastGame){lastGame=active;$('gameTitle').textContent=active==='ats'?'American Truck Simulator':'Euro Truck Simulator 2';points=[];}
+    // Telemetry SDK speed and speed limit values are metres/second.
+    $('speed').textContent=Number.isFinite(Number(truck.speed))?Math.round(Number(truck.speed)*3.6):'—';
+    $('limit').textContent=Number(nav.speedLimit)>0?Math.round(Number(nav.speedLimit)*3.6):'—';
+    $('distance').textContent=fmtDistance(nav.estimatedDistance);
+    $('eta').textContent=fmtEta(nav.estimatedTime);
+    lastPosition={x:Number(pos.x),z:Number(pos.z)};
+    const prev=points[points.length-1];if(!prev||Math.hypot(prev.x-lastPosition.x,prev.z-lastPosition.z)>1){points.push(lastPosition);if(points.length>300)points.shift();}
+    $('mapLabel').textContent=`LIVE POSITION · ${active.toUpperCase()} GAME COORDINATES`;
+    draw();setStatus(true, 'Connected');
+    $('notice').className='notice good';$('notice').textContent='Connected to game telemetry. Keep this page open while driving.';
+  }
+  async function tick(){if(busy)return;busy=true;try{
+    const choices=settings.game==='auto'?['ets2','ats']:[settings.game];let data=null,lastError=null;
+    for(const g of choices){try{data=await fetchGame(g);if(data?.game?.connected)break;lastError=new Error('Game not connected');}catch(e){lastError=e;}}
+    if(data?.game?.connected){read(data);}
+    else{setStatus(false,'Waiting for game');$('speed').textContent='—';$('limit').textContent='—';$('distance').textContent='—';$('eta').textContent='—';const msg=lastError?.name==='TypeError'?'Cannot reach telemetry bridge. Check the phone and PC are on the same Wi-Fi and the bridge is running.':(lastError?.message||'Waiting for ETS2 or ATS telemetry.');$('notice').className='notice error';$('notice').textContent=msg;}
+  } finally {busy=false;}}
+  function openSettings(){ $('apiBase').value=settings.apiBase; $('game').value=settings.game; $('settings').classList.add('open'); }
+  $('settingsBtn').onclick=openSettings;$('closeSettings').onclick=()=>$('settings').classList.remove('open');
+  $('settingsForm').addEventListener('submit',e=>{e.preventDefault();settings={apiBase:$('apiBase').value.trim(),game:$('game').value};localStorage.setItem('ghostline-nav-settings',JSON.stringify(settings));$('settings').classList.remove('open');lastGame='';tick();});
+  $('followBtn').onclick=()=>{following=!following;$('followBtn').textContent=following?'◎ Follow truck':'◎ Free view';draw();};$('centerBtn').onclick=()=>{following=true;$('followBtn').textContent='◎ Follow truck';draw();};
+  window.addEventListener('resize',resize);if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas.parentElement);resize();
+  tick();timer=setInterval(tick,1000);
+  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+})();
 </script>
 </body>
 </html>
