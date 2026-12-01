@@ -1,118 +1,90 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#10151b">
-  <meta name="description" content="A phone-friendly live dashboard for Euro Truck Simulator 2 and American Truck Simulator.">
+  <meta name="theme-color" content="#f3f5f8">
+  <meta name="description" content="Ghostline — nawigacja i telemetria ETS2 oraz ATS na telefonie.">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>Ghostline Truck Nav</title>
+  <title>Ghostline — Truck Nav</title>
   <style>
-    :root{color-scheme:dark;--bg:#10151b;--panel:#1a222b;--panel2:#222d38;--line:#34414e;--text:#f2f5f7;--muted:#a0adba;--amber:#ffb12b;--green:#51d69a;--red:#ff6b6b}
-    *{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-    header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.brand{min-width:0;flex:1}.brand h1{margin:0;font-size:17px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;white-space:nowrap}.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}.dot.on{background:var(--green);box-shadow:0 0 10px #51d69a88}
-    button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}button{cursor:pointer;touch-action:manipulation}button:active{transform:scale(.98)}button.primary{background:var(--amber);border-color:var(--amber);color:#171717;font-weight:700}.toolbar{display:flex;gap:8px;padding:10px 12px}.toolbar button{flex:1}
-    main{display:flex;flex:1;min-height:0;flex-direction:column;gap:10px;padding:0 12px 12px}.mapbox{position:relative;flex:1;min-height:180px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#17212a}.mapbox canvas{display:block;width:100%;height:100%}.maplabel{position:absolute;left:12px;top:10px;padding:5px 8px;border-radius:7px;background:#10151bd9;color:var(--muted);font-size:11px}.mapcenter{position:absolute;right:10px;top:10px;border-radius:8px;background:#10151bd9;padding:5px 9px;color:var(--text);font-size:12px}
-    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.card{min-width:0;padding:10px 6px;text-align:center;background:var(--panel);border:1px solid #222c36;border-radius:12px}.card strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(20px,6vw,29px);line-height:1.15;white-space:nowrap}.card span{display:block;margin-top:3px;color:var(--muted);font-size:11px}.card.limit strong{color:var(--amber)}
-    .notice{min-height:38px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}.notice.error{border-color:#713b3b;color:#ffb5b5}.notice.good{border-color:#285c49;color:#a6f1ce}
-    #settings{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:16px;background:#000b}#settings.open{display:flex}form{width:min(440px,100%);max-height:90dvh;overflow:auto;display:grid;gap:12px;padding:18px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 15px 50px #0009}form h2{margin:0;font-size:19px}label{display:grid;gap:5px;color:var(--muted);font-size:13px}label input,label select{width:100%}form p{margin:0;color:var(--muted);font-size:12px}form .actions{display:flex;gap:8px}form .actions button{flex:1}
-    @media(max-height:570px){header{padding:7px 12px}.toolbar{padding:6px 12px}.card{padding:6px}.mapbox{min-height:120px}}
+    :root{color-scheme:light;--ink:#17202b;--muted:#75808c;--blue:#1677f9;--green:#21a675;--red:#d84a4a;--paper:#f3f5f8;--card:#fff;--line:#e6e9ed;--shadow:0 8px 28px #1c2b3a1c}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{overflow:hidden;background:var(--paper);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased}
+    button,select,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation}.app{height:100%;height:100dvh;display:flex;flex-direction:column;position:relative}
+    .topbar{position:absolute;z-index:2;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);display:flex;align-items:center;gap:10px;pointer-events:none}.brand,.connection{pointer-events:auto;background:#ffffffed;backdrop-filter:blur(16px);border:1px solid #ffffff;border-radius:17px;box-shadow:var(--shadow)}.brand{display:flex;align-items:center;gap:10px;padding:9px 13px;min-width:0}.logo{width:34px;height:34px;display:grid;place-items:center;background:#15273d;color:#fff;border-radius:11px;font-size:18px}.brand strong{display:block;font-size:14px;letter-spacing:-.3px}.brand small{display:block;color:var(--muted);font-size:11px}.connection{margin-left:auto;display:flex;align-items:center;gap:7px;padding:10px 12px;font-size:12px;font-weight:650;white-space:nowrap}.dot{width:8px;height:8px;background:#aab2ba;border-radius:50%}.dot.on{background:var(--green);box-shadow:0 0 0 3px #21a67520}
+    .mapbox{position:absolute;inset:0 0 235px;min-height:220px;background:#e8edf0;overflow:hidden}.mapbox canvas{width:100%;height:100%;display:block}.maplabel{position:absolute;left:15px;bottom:12px;background:#ffffffdb;backdrop-filter:blur(10px);border-radius:8px;padding:5px 8px;color:#66717c;font-size:10px;letter-spacing:.04em}.map-controls{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 76px);display:grid;gap:8px}.map-controls button,.recenter{width:42px;height:42px;background:#ffffffed;border-radius:14px;box-shadow:var(--shadow);font-size:20px;font-weight:500;display:grid;place-items:center}.map-controls .active{color:var(--blue)}.recenter{position:absolute;right:12px;bottom:16px;font-size:18px}.zoom{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 178px);display:grid;overflow:hidden;border-radius:13px;background:#ffffffed;box-shadow:var(--shadow)}.zoom button{width:42px;height:38px;background:transparent;font-size:21px}.zoom button+button{border-top:1px solid var(--line)}
+    .bottom{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom) + 8px);pointer-events:none}.sheet{pointer-events:auto;background:#fffffff5;backdrop-filter:blur(20px);border:1px solid #fff;border-radius:23px 23px 18px 18px;box-shadow:0 -4px 30px #15273d18;padding:12px 14px 13px;max-width:760px;margin:auto}.handle{width:34px;height:4px;border-radius:4px;background:#d9dde2;margin:0 auto 10px}.route{display:flex;align-items:center;gap:11px;padding-bottom:11px;border-bottom:1px solid var(--line)}.route-icon{width:40px;height:40px;flex:none;border-radius:14px;background:#eaf2ff;color:var(--blue);display:grid;place-items:center;font-size:20px}.route-copy{min-width:0;flex:1}.route-copy strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.route-copy span{display:block;color:var(--muted);font-size:11px;margin-top:2px}.route-time{text-align:right;white-space:nowrap}.route-time strong{font-size:18px;letter-spacing:-.5px}.route-time span{display:block;color:var(--muted);font-size:10px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 0 10px}.metric{text-align:center;border-right:1px solid var(--line);min-width:0}.metric:last-child{border:0}.metric strong{display:block;font-size:clamp(18px,5vw,25px);line-height:1.1;letter-spacing:-.8px;font-variant-numeric:tabular-nums}.metric span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.metric.speed strong{color:var(--blue)}.metric.limit strong{color:#303b46}.details{display:flex;align-items:center;gap:8px;overflow:auto;scrollbar-width:none;padding-top:9px;border-top:1px solid var(--line)}.details::-webkit-scrollbar{display:none}.chip{white-space:nowrap;border-radius:9px;background:#f1f3f5;color:#59636e;padding:6px 9px;font-size:11px}.chip b{color:#26313d;font-weight:650}.footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.notice{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}.notice.good{color:#16835c}.notice.error{color:var(--red)}.actions{display:flex;gap:7px;flex:none}.action{height:36px;border-radius:11px;padding:0 11px;background:#f0f3f6;font-weight:650;font-size:12px}.action.primary{background:var(--blue);color:#fff}.action.icon{width:36px;padding:0;font-size:17px}
+    #settings{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:16px;background:#10203366;backdrop-filter:blur(5px)}#settings.open{display:flex}form{width:min(440px,100%);max-height:90dvh;overflow:auto;background:white;border-radius:22px;padding:21px;box-shadow:0 20px 70px #0003}form h2{margin:0 0 5px;font-size:21px}form>p{font-size:12px;color:var(--muted);line-height:1.5}label{display:block;margin:16px 0 0;font-weight:650;font-size:12px}label input,label select{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #dce1e6;border-radius:11px;background:#fff;font-size:14px}form .actions{margin-top:18px;justify-content:flex-end} .map-note{position:absolute;top:calc(env(safe-area-inset-top) + 122px);left:12px;padding:6px 9px;border-radius:8px;background:#ffffffd9;color:#68737d;font-size:10px;box-shadow:0 2px 9px #1c2b3a12}
+    @media(min-width:800px){.mapbox{inset:0 0 250px}.bottom{padding-bottom:18px}.sheet{padding:14px 20px}.map-controls{right:max(20px,calc((100vw - 760px)/2))}.zoom{right:max(20px,calc((100vw - 760px)/2))}.recenter{right:max(20px,calc((100vw - 760px)/2))}}
+    @media(max-height:620px){.mapbox{inset:0 0 206px}.sheet{padding:8px 12px}.handle{margin-bottom:5px}.route{padding-bottom:6px}.metrics{padding:7px 0}.details{padding-top:6px}.footer{margin-top:6px}.chip{padding:4px 7px}.bottom{padding-bottom:4px}}
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand"><h1 id="gameTitle">Ghostline Truck Nav</h1><p>ETS2 · American Truck Simulator</p></div>
-    <div class="status"><i class="dot" id="dot"></i><span id="statusText">Not connected</span></div>
-  </header>
-  <div class="toolbar"><button id="followBtn" class="primary" type="button">◎ Follow truck</button><button id="settingsBtn" type="button" aria-label="Settings">⚙ Settings</button></div>
-  <main>
-    <section class="mapbox" aria-label="Truck position map"><canvas id="map"></canvas><span class="maplabel" id="mapLabel">LIVE POSITION · LOCAL GAME MAP</span><button class="mapcenter" id="centerBtn" type="button">Center</button></section>
-    <section class="stats" aria-label="Driving information">
-      <div class="card"><strong id="speed">—</strong><span>km/h</span></div>
-      <div class="card limit"><strong id="limit">—</strong><span>speed limit</span></div>
-      <div class="card"><strong id="distance">—</strong><span>to destination</span></div>
-      <div class="card"><strong id="eta">—</strong><span>estimated time</span></div>
-    </section>
-    <div class="notice" id="notice">Start the telemetry bridge on your gaming PC, then connect this phone to the same Wi-Fi.</div>
-  </main>
-  <div id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <form id="settingsForm">
-      <h2 id="settingsTitle">Connection settings</h2>
-      <label>Telemetry bridge URL <input id="apiBase" type="url" placeholder="Blank uses this app's server" autocapitalize="off" spellcheck="false"></label>
-      <label>Game <select id="game"><option value="auto">Detect automatically</option><option value="ets2">Euro Truck Simulator 2</option><option value="ats">American Truck Simulator</option></select></label>
-      <p>For the easiest phone setup, leave the URL blank and open this app from the gaming PC's local address shown by <code>python server.py</code>. Both devices must be on the same network.</p>
-      <p>Live telemetry requires the ETS2/ATS telemetry server to be installed and running on the PC (default port 25555). The map shows your truck's live movement on a local game-coordinate grid; destination distance and ETA come from the game.</p>
-      <div class="actions"><button class="primary" type="submit">Save settings</button><button type="button" id="closeSettings">Cancel</button></div>
-    </form>
-  </div>
+<div class="app">
+  <header class="topbar"><div class="brand"><div class="logo">↗</div><div><strong>Ghostline</strong><small id="gameTitle">Truck Navigation</small></div></div><div class="connection"><i class="dot" id="dot"></i><span id="statusText">Łączenie…</span></div></header>
+  <section class="mapbox" aria-label="Mapa pozycji ciężarówki"><canvas id="map"></canvas><span class="map-note">MAPA POZYCJI W ŚWIECIE GRY</span><span class="maplabel" id="mapLabel">OCZEKIWANIE NA TELEMETRIĘ</span><div class="map-controls"><button id="followBtn" aria-label="Śledź ciężarówkę" title="Śledź ciężarówkę">◎</button></div><div class="zoom"><button id="zoomIn" aria-label="Powiększ">+</button><button id="zoomOut" aria-label="Pomniejsz">−</button></div><button class="recenter" id="centerBtn" aria-label="Wyśrodkuj mapę" title="Wyśrodkuj">⌖</button></section>
+  <main class="bottom"><section class="sheet" aria-label="Dane z jazdy"><div class="handle"></div>
+    <div class="route"><div class="route-icon">➤</div><div class="route-copy"><strong id="destination">Nawigacja gry</strong><span id="routeSub">Uruchom ETS2 lub ATS, aby rozpocząć</span></div><div class="route-time"><strong id="eta">—</strong><span>do celu</span></div></div>
+    <div class="metrics"><div class="metric speed"><strong id="speed">—</strong><span>km/h</span></div><div class="metric limit"><strong id="limit">—</strong><span>limit km/h</span></div><div class="metric"><strong id="distance">—</strong><span>do celu</span></div><div class="metric"><strong id="gear">—</strong><span>bieg</span></div></div>
+    <div class="details"><span class="chip">⛽ <b id="fuel">—</b></span><span class="chip">⚙ <b id="rpm">—</b> obr./min</span><span class="chip">▰ <b id="cargo">Brak danych</b></span><span class="chip">📍 <b id="coords">—</b></span></div>
+    <div class="footer"><div class="notice" id="notice">Połącz telefon i komputer z tą samą siecią Wi-Fi.</div><div class="actions"><button class="action icon" id="settingsBtn" aria-label="Ustawienia">⚙</button></div></div>
+  </section></main>
+</div>
+<div id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm"><h2 id="settingsTitle">Ustawienia połączenia</h2><p>Telefon i komputer z grą muszą być w tej samej sieci Wi-Fi. Na komputerze uruchom <code>python server.py</code>, a potem otwórz na telefonie adres LAN wyświetlony w terminalu.</p><label>Adres mostu telemetrycznego<input id="apiBase" type="url" placeholder="Puste = adres tej aplikacji" autocapitalize="off" spellcheck="false"></label><label>Gra<select id="game"><option value="auto">Wykrywaj automatycznie</option><option value="ets2">Euro Truck Simulator 2</option><option value="ats">American Truck Simulator</option></select></label><p>Wymagany jest zgodny serwer telemetryczny ETS2/ATS dostępny na komputerze (domyślnie port 25555). Mapa pokazuje pozycję i ślad w układzie współrzędnych gry — nie jest mapą drogową świata rzeczywistego.</p><div class="actions"><button class="action primary" type="submit">Zapisz</button><button class="action" type="button" id="closeSettings">Anuluj</button></div></form></div>
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const defaults = {apiBase:'', game:'auto'};
-  let settings = {...defaults};
-  try { settings = {...defaults, ...JSON.parse(localStorage.getItem('ghostline-nav-settings') || '{}')}; } catch {}
-  let connected = false, following = true, lastPosition = null, points = [], lastGame = '', timer = null, busy = false;
-  const canvas = $('map'), ctx = canvas.getContext('2d');
-  const setStatus = (ok, text) => { connected = ok; $('dot').classList.toggle('on', ok); $('statusText').textContent = text; };
-  const fmtDistance = value => { const n = Number(value); if (!Number.isFinite(n) || n < 0) return '—'; return n >= 1000 ? `${(n/1000).toFixed(n >= 100000 ? 0 : 1)} km` : `${Math.round(n)} m`; };
-  function fmtEta(value) {
-    if (value == null || value === '') return '—';
-    if (typeof value === 'number' || /^\d+(\.\d+)?$/.test(String(value))) { const sec = Math.max(0, Math.round(Number(value))); return `${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}`; }
-    const s = String(value); const duration = s.match(/^P(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)$/i);
-    if (duration) { const sec = Math.round((Number(duration[1]||0)*3600)+(Number(duration[2]||0)*60)+Number(duration[3]||0)); return `${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}`; }
-    const date = new Date(s); if (!Number.isNaN(date.getTime())) return date.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-    return '—';
+  const defaults={apiBase:'',game:'auto'};
+  let settings={...defaults};try{settings={...defaults,...JSON.parse(localStorage.getItem('ghostline-nav-settings')||'{}')}}catch{}
+  let following=true,lastPosition=null,points=[],lastGame='',busy=false,zoom=1;
+  const canvas=$('map'),ctx=canvas.getContext('2d');
+  const setStatus=(ok,text)=>{$('dot').classList.toggle('on',ok);$('statusText').textContent=text};
+  const fmtDistance=value=>{const n=Number(value);if(!Number.isFinite(n)||n<0)return '—';return n>=1000?`${(n/1000).toFixed(n>=100000?0:1)} km`:`${Math.round(n)} m`};
+  function fmtEta(value){if(value==null||value==='')return '—';if(typeof value==='number'||/^\d+(\.\d+)?$/.test(String(value))){const s=Math.max(0,Math.round(Number(value)));return `${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}`;}const s=String(value),m=s.match(/^PT(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?$/i);if(m){const t=Math.round(Number(m[1]||0)*3600+Number(m[2]||0)*60+Number(m[3]||0));return `${Math.floor(t/3600)}:${String(Math.floor(t%3600/60)).padStart(2,'0')}`;}const d=new Date(s);return Number.isNaN(d.getTime())?'—':d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+  function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));draw()}
+  function roadPath(points){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));}
+  function draw(){
+    const w=canvas.width,h=canvas.height;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,2);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#e9eef0';ctx.fillRect(0,0,w,h);
+    // Soft land parcels and a quiet, Apple-Maps-inspired vector street treatment.
+    const unit=104*d;const ox=(w/2)%unit,oy=(h/2)%unit;
+    for(let row=-2;row<h/unit+2;row++)for(let col=-2;col<w/unit+2;col++){const x=ox+col*unit+7*d,y=oy+row*unit+7*d;if((Math.abs(col*7+row*11)%5)!==0){ctx.fillStyle=(col+row)%3===0?'#e1eadf':'#e5ece2';ctx.beginPath();ctx.roundRect(x,y,unit-14*d,unit-14*d,9*d);ctx.fill();}}
+    // Minor roads form a calm city grid around the live game-world position.
+    const gap=unit;ctx.lineCap='round';ctx.lineJoin='round';
+    for(let x=ox;x<w+unit;x+=gap){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.strokeStyle='#fff';ctx.lineWidth=10*d;ctx.stroke();ctx.strokeStyle='#d5dce0';ctx.lineWidth=1*d;ctx.stroke();}
+    for(let y=oy;y<h+unit;y+=gap){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.strokeStyle='#fff';ctx.lineWidth=10*d;ctx.stroke();ctx.strokeStyle='#d5dce0';ctx.lineWidth=1*d;ctx.stroke();}
+    // Two wider arterials provide visual context; this is a schematic, not real-world routing.
+    ctx.save();ctx.translate(w*.27,h*.42);ctx.rotate(-.27);ctx.beginPath();ctx.moveTo(-w,-h*.08);ctx.lineTo(w,-h*.08);ctx.strokeStyle='#fff';ctx.lineWidth=19*d;ctx.stroke();ctx.strokeStyle='#c9d3d9';ctx.lineWidth=1*d;ctx.stroke();ctx.restore();
+    ctx.save();ctx.translate(w*.76,h*.72);ctx.rotate(.31);ctx.beginPath();ctx.moveTo(-w,-h*.13);ctx.lineTo(w,-h*.13);ctx.strokeStyle='#fff';ctx.lineWidth=15*d;ctx.stroke();ctx.strokeStyle='#ccd5da';ctx.lineWidth=1*d;ctx.stroke();ctx.restore();
+    // Small park and water features make the schematic map easier to read.
+    ctx.fillStyle='#d4e8d2';ctx.beginPath();ctx.ellipse(w*.72,h*.33,39*d,23*d,-.3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#cce4ed';ctx.beginPath();ctx.moveTo(w*.02,h*.65);ctx.bezierCurveTo(w*.18,h*.57,w*.17,h*.77,w*.36,h*.79);ctx.lineTo(w*.36,h*.86);ctx.bezierCurveTo(w*.17,h*.84,w*.18,h*.66,w*.02,h*.74);ctx.fill();
+    // Street labels, kept deliberately subtle so telemetry remains the focus.
+    ctx.fillStyle='#89949a';ctx.font=`${10*d}px -apple-system, sans-serif`;ctx.textAlign='center';ctx.fillText('GHOSTLINE · MAPA GRY',w*.50,h*.18);ctx.fillText('TRASA',w*.25,h*.57);
+    if(points.length>1&&lastPosition){const span=Math.max(90,Math.min(700,Math.max(...points.map(p=>Math.hypot(p.x-lastPosition.x,p.z-lastPosition.z)),0)*1.45))/zoom;const scale=Math.min(w,h)/span;const sx=x=>w/2+(x-lastPosition.x)*scale,sy=z=>h/2+(z-lastPosition.z)*scale;
+      ctx.save();ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.z)):ctx.moveTo(sx(p.x),sy(p.z)));ctx.strokeStyle='#ffffff';ctx.lineWidth=10*d;ctx.stroke();ctx.strokeStyle='#1677f9';ctx.lineWidth=6*d;ctx.shadowColor='#1677f955';ctx.shadowBlur=8*d;ctx.stroke();ctx.restore();}
+    // Truck marker: remains centered while follow is enabled.
+    const cx=w/2,cy=h/2+8*d;ctx.save();ctx.translate(cx,cy);ctx.shadowColor='#15273d40';ctx.shadowBlur=12*d;ctx.shadowOffsetY=3*d;ctx.fillStyle='#1677f9';ctx.beginPath();ctx.arc(0,0,19*d,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-12*d);ctx.lineTo(8*d,8*d);ctx.lineTo(0,5*d);ctx.lineTo(-8*d,8*d);ctx.closePath();ctx.fill();ctx.restore();
   }
-  function resize() { const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(r.width*dpr)); canvas.height = Math.max(1, Math.round(r.height*dpr)); draw(); }
-  function draw() {
-    const w=canvas.width,h=canvas.height;if(!w||!h)return;
-    ctx.clearRect(0,0,w,h);ctx.fillStyle='#17212a';ctx.fillRect(0,0,w,h);
-    const scale=Math.min(w,h)/Math.max(300,Math.min(900,Math.max(...points.map(p=>Math.hypot(p.x-(lastPosition?.x||0),p.z-(lastPosition?.z||0)),0))*3));
-    const centerX=following&&lastPosition?lastPosition.x:0,centerZ=following&&lastPosition?lastPosition.z:0;
-    const sx=x=>w/2+(x-centerX)*scale, sy=z=>h/2+(z-centerZ)*scale;
-    ctx.strokeStyle='#26343f';ctx.lineWidth=1*(devicePixelRatio||1);const grid=64*(devicePixelRatio||1);for(let x=(w/2)%grid;x<w;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=(h/2)%grid;y<h;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
-    if(points.length>1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.z)):ctx.moveTo(sx(p.x),sy(p.z)));ctx.strokeStyle='#ffb12b';ctx.globalAlpha=.72;ctx.lineWidth=3*(devicePixelRatio||1);ctx.stroke();ctx.globalAlpha=1}
-    if(lastPosition){const x=sx(lastPosition.x),y=sy(lastPosition.z),r=9*(devicePixelRatio||1);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='#ffb12b';ctx.fill();ctx.lineWidth=3*(devicePixelRatio||1);ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#10151b';ctx.font=`bold ${10*(devicePixelRatio||1)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('▲',x,y+1*(devicePixelRatio||1));}
-    if(!lastPosition){ctx.fillStyle='#a0adba';ctx.font=`${13*(devicePixelRatio||1)}px system-ui`;ctx.textAlign='center';ctx.fillText('Waiting for truck position…',w/2,h/2)}
+  function endpoint(game){const root=(settings.apiBase||'').trim().replace(/\/+$/,'');return `${root}/api/${game}/telemetry`;}
+  async function fetchGame(game){const r=await fetch(endpoint(game),{cache:'no-store',signal:AbortSignal.timeout(3500)});if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}
+  function read(d){const truck=d?.truck||{},nav=d?.navigation||{},pos=truck.placement||truck.position||{};if(!d?.game?.connected||!Number.isFinite(Number(pos.x))||!Number.isFinite(Number(pos.z)))throw new Error('Brak aktywnej gry lub pozycji.');
+    const detected=/american|\bATS\b/i.test(d.game.gameName||'')?'ats':'ets2',active=settings.game==='auto'?detected:settings.game;if(active!==lastGame){lastGame=active;$('gameTitle').textContent=active==='ats'?'American Truck Simulator':'Euro Truck Simulator 2';points=[];}
+    $('speed').textContent=Number.isFinite(Number(truck.speed))?Math.round(Number(truck.speed)*3.6):'—';$('limit').textContent=Number(nav.speedLimit)>0?Math.round(Number(nav.speedLimit)*3.6):'—';$('distance').textContent=fmtDistance(nav.estimatedDistance);$('eta').textContent=fmtEta(nav.estimatedTime);
+    const gear=truck.displayedGear??truck.gear;$('gear').textContent=gear===undefined?'—':String(gear);const fuel=Number(truck.fuel),capacity=Number(truck.fuelCapacity);$('fuel').textContent=Number.isFinite(fuel)?`${Math.round(fuel)} l${capacity>0?` / ${Math.round(capacity)} l`:''}`:'—';const rpm=Number(truck.engineRpm);$('rpm').textContent=Number.isFinite(rpm)?Math.round(rpm):'—';
+    const job= d?.job||{};$('destination').textContent=nav.destinationName||job.deliveryCity||job.destinationCity||'Nawigacja gry';$('routeSub').textContent=nav.sourceName?`Z ${nav.sourceName}`:(job.cargo?`Ładunek: ${job.cargo}`:'Dane nawigacji z telemetrii gry');$('cargo').textContent=job.cargo||'Brak danych';
+    lastPosition={x:Number(pos.x),z:Number(pos.z)};const prev=points.at(-1);if(!prev||Math.hypot(prev.x-lastPosition.x,prev.z-lastPosition.z)>1){points.push(lastPosition);if(points.length>500)points.shift();}
+    $('coords').textContent=`${Math.round(lastPosition.x)}, ${Math.round(lastPosition.z)}`;$('mapLabel').textContent=`NA ŻYWO · ${active.toUpperCase()} · POZYCJA W GRZE`;draw();setStatus(true,'Połączono');$('notice').className='notice good';$('notice').textContent='Połączono z telemetrią gry';
   }
-  function normalize(base, game) { const root=(base||'').trim().replace(/\/+$/,'');return `${root}/api/${game}/telemetry`; }
-  async function fetchGame(g) { const response=await fetch(normalize(settings.apiBase,g),{cache:'no-store',signal:AbortSignal.timeout(3500)}); if(!response.ok) throw new Error(`Telemetry server returned HTTP ${response.status}`);return response.json(); }
-  function read(d) {
-    const truck=d?.truck||{}, nav=d?.navigation||{}, pos=truck.placement||truck.position||{};
-    if (!d?.game?.connected || !Number.isFinite(Number(pos.x)) || !Number.isFinite(Number(pos.z))) throw new Error('Game is not connected, or telemetry has no truck position.');
-    const detected=/american|\bATS\b/i.test(d.game.gameName||'')?'ats':'ets2';
-    const active=settings.game==='auto'?detected:settings.game;
-    if(active!==lastGame){lastGame=active;$('gameTitle').textContent=active==='ats'?'American Truck Simulator':'Euro Truck Simulator 2';points=[];}
-    // Telemetry SDK speed and speed limit values are metres/second.
-    $('speed').textContent=Number.isFinite(Number(truck.speed))?Math.round(Number(truck.speed)*3.6):'—';
-    $('limit').textContent=Number(nav.speedLimit)>0?Math.round(Number(nav.speedLimit)*3.6):'—';
-    $('distance').textContent=fmtDistance(nav.estimatedDistance);
-    $('eta').textContent=fmtEta(nav.estimatedTime);
-    lastPosition={x:Number(pos.x),z:Number(pos.z)};
-    const prev=points[points.length-1];if(!prev||Math.hypot(prev.x-lastPosition.x,prev.z-lastPosition.z)>1){points.push(lastPosition);if(points.length>300)points.shift();}
-    $('mapLabel').textContent=`LIVE POSITION · ${active.toUpperCase()} GAME COORDINATES`;
-    draw();setStatus(true, 'Connected');
-    $('notice').className='notice good';$('notice').textContent='Connected to game telemetry. Keep this page open while driving.';
-  }
-  async function tick(){if(busy)return;busy=true;try{
-    const choices=settings.game==='auto'?['ets2','ats']:[settings.game];let data=null,lastError=null;
-    for(const g of choices){try{data=await fetchGame(g);if(data?.game?.connected)break;lastError=new Error('Game not connected');}catch(e){lastError=e;}}
-    if(data?.game?.connected){read(data);}
-    else{setStatus(false,'Waiting for game');$('speed').textContent='—';$('limit').textContent='—';$('distance').textContent='—';$('eta').textContent='—';const msg=lastError?.name==='TypeError'?'Cannot reach telemetry bridge. Check the phone and PC are on the same Wi-Fi and the bridge is running.':(lastError?.message||'Waiting for ETS2 or ATS telemetry.');$('notice').className='notice error';$('notice').textContent=msg;}
-  } finally {busy=false;}}
-  function openSettings(){ $('apiBase').value=settings.apiBase; $('game').value=settings.game; $('settings').classList.add('open'); }
-  $('settingsBtn').onclick=openSettings;$('closeSettings').onclick=()=>$('settings').classList.remove('open');
-  $('settingsForm').addEventListener('submit',e=>{e.preventDefault();settings={apiBase:$('apiBase').value.trim(),game:$('game').value};localStorage.setItem('ghostline-nav-settings',JSON.stringify(settings));$('settings').classList.remove('open');lastGame='';tick();});
-  $('followBtn').onclick=()=>{following=!following;$('followBtn').textContent=following?'◎ Follow truck':'◎ Free view';draw();};$('centerBtn').onclick=()=>{following=true;$('followBtn').textContent='◎ Follow truck';draw();};
-  window.addEventListener('resize',resize);if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas.parentElement);resize();
-  tick();timer=setInterval(tick,1000);
-  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+  async function tick(){if(busy)return;busy=true;try{const choices=settings.game==='auto'?['ets2','ats']:[settings.game];let data=null,lastError=null;for(const game of choices){try{data=await fetchGame(game);if(data?.game?.connected)break;lastError=new Error('Gra nie jest uruchomiona');}catch(e){lastError=e;}}if(data?.game?.connected)read(data);else{setStatus(false,'Oczekiwanie');$('notice').className='notice';$('notice').textContent=lastError?.name==='TimeoutError'?'Brak odpowiedzi telemetrycznej — sprawdź komputer i Wi-Fi.':'Uruchom grę i serwer telemetrii ETS2/ATS na komputerze.';$('speed').textContent=$('limit').textContent=$('distance').textContent=$('eta').textContent='—';$('mapLabel').textContent='OCZEKIWANIE NA TELEMETRIĘ';}}finally{busy=false;}}
+  function openSettings(){$('apiBase').value=settings.apiBase;$('game').value=settings.game;$('settings').classList.add('open');}
+  $('settingsBtn').onclick=openSettings;$('closeSettings').onclick=()=>$('settings').classList.remove('open');$('settings').onclick=e=>{if(e.target===$('settings'))$('settings').classList.remove('open')};
+  $('settingsForm').addEventListener('submit',e=>{e.preventDefault();settings={apiBase:$('apiBase').value.trim(),game:$('game').value};localStorage.setItem('ghostline-nav-settings',JSON.stringify(settings));$('settings').classList.remove('open');points=[];tick();});
+  $('followBtn').onclick=()=>{following=!following;$('followBtn').classList.toggle('active',following);$('mapLabel').textContent=following?'ŚLEDZENIE CIĘŻARÓWKI · POZYCJA W GRZE':'WIDOK SWOBODNY · POZYCJA W GRZE';draw()};$('centerBtn').onclick=()=>{following=true;$('followBtn').classList.add('active');zoom=1;draw()};$('zoomIn').onclick=()=>{zoom=Math.min(3,zoom*1.25);draw()};$('zoomOut').onclick=()=>{zoom=Math.max(.5,zoom/1.25);draw()};
+  $('followBtn').classList.add('active');window.addEventListener('resize',resize);if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas.parentElement);resize();tick();setInterval(tick,1000);if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 })();
 </script>
 </body>
